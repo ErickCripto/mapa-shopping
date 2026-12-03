@@ -976,6 +976,7 @@ svg.map .route-dash.rt-late{animation:rtFade .4s ease .55s both}
     <div class="origin-sheet" id="parkSheet" hidden></div>
     <div class="origin-sheet" id="installSheet" hidden></div>
     <div class="origin-sheet" id="venueSheet" hidden></div>
+    <div class="origin-sheet" id="nfcSheet" hidden></div>
     <div class="origin-sheet loc-ask" id="locAsk" hidden></div>
     <div class="toast" id="toast" hidden role="status"></div>
   </section>
@@ -3614,6 +3615,68 @@ document.addEventListener("click",e=>{ if(e.target.closest("#outGo")&&S.outside&
 })();
 setTimeout(()=>{ const how=VENUE_FROM.how; if(how==="placa"||how==="gps") flashHome(`Abri o mapa ${VENUE.tipo==="Eventos"?"da":"do"} ${VENUE.curto||VENUE.nome} ${VENUE_HOW[how]}.`); },1800);
 
+// ---- Modo plaquinha NFC (ESCONDIDO, só para o dono) ----
+// Como abrir: segure o ícone do Bandi no canto da tela inicial por 2 segundos (ou abra o endereço com #plaquinha) e digite a senha do dono.
+// No app Android (versão 1.1+), o celular passa a imitar a plaquinha NFC do ponto escolhido.
+const NFC_DONO_HASH="5d6e1dcdf5b2bb98dbab8f9c62798a8a813ddf975e318a54fb3376c01fbf513f";
+const NFC_PKG="com.onrender.mapa_shopping.twa";
+const NFC_ANDROID=/android/i.test(navigator.userAgent);
+async function nfcHash(t){ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(t).trim())); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+function nfcLiberado(){ try{ return sessionStorage.getItem("tamanduai-dono")==="1"; }catch(e){ return false; } }
+function openPlaquinha(){
+  const el=$("nfcSheet"); if(!el) return; el.hidden=false;
+  if(el.parentNode!==document.body){ document.body.appendChild(el); el.style.position="fixed"; el.style.zIndex="60"; }
+  const fechar=()=>{ el.hidden=true; if(location.hash==="#plaquinha") history.replaceState(null,"",location.pathname+location.search); };
+  const head=`<div class="av-head"><h3 id="nfcT">Modo plaquinha NFC</h3><button type="button" class="pv-back" id="nfcClose" aria-label="Fechar">${XSVG}</button></div>`;
+  if(!nfcLiberado()){
+    el.innerHTML=`<div class="os-card" role="dialog" aria-modal="true" aria-labelledby="nfcT">${head}
+      <p class="note" style="margin:4px 0 10px">Área do dono do projeto. Digite a senha.</p>
+      <form id="nfcForm" autocomplete="off" style="display:flex;gap:8px"><input id="nfcPin" type="password" inputmode="numeric" aria-label="Senha do dono" style="flex:1;min-width:0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:var(--surface);color:var(--ink)"><button class="pill" type="submit">Entrar</button></form>
+      <p class="note" id="nfcErr" role="alert" style="margin:8px 0 0;color:#B91C1C"></p></div>`;
+    $("nfcClose").onclick=fechar; el.onclick=e=>{ if(e.target===el) fechar(); };
+    setTimeout(()=>{ try{ $("nfcPin").focus(); }catch(e){} },50);
+    $("nfcForm").onsubmit=async e=>{ e.preventDefault(); let ok=false; try{ ok=(await nfcHash($("nfcPin").value))===NFC_DONO_HASH; }catch(x){}
+      if(!ok){ $("nfcErr").textContent="Senha errada."; $("nfcPin").value=""; return; }
+      try{ sessionStorage.setItem("tamanduai-dono","1"); }catch(x){} openPlaquinha(); };
+    return;
+  }
+  const atual=S.origin&&S.origin.code!=="GPS"?S.origin.code:(QR[0]&&QR[0].code);
+  el.innerHTML=`<div class="os-card" role="dialog" aria-modal="true" aria-labelledby="nfcT">${head}
+    <p class="note" style="margin:4px 0 10px">O celular Android com o app Tamanduaí vira a plaquinha NFC do ponto escolhido. Outro celular encosta atrás dele e abre o mapa já nesse ponto.</p>
+    <label class="note" for="nfcPonto" style="display:block;margin:0 0 6px"><b>Ponto (${esc(VENUE.curto||VENUE.nome)})</b></label>
+    <select id="nfcPonto" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:var(--surface);color:var(--ink)">${QR.map(q=>`<option value="${esc(q.code)}"${q.code===atual?" selected":""}>${esc(q.code)} · ${esc(q.label)}</option>`).join("")}</select>
+    <p class="note mono" id="nfcLink" style="margin:8px 0 0"></p>
+    ${NFC_ANDROID?`<button type="button" class="pill" id="nfcGo" style="width:100%;justify-content:center;margin-top:14px;background:var(--accent);color:#fff;border-color:var(--accent)">Abrir o modo plaquinha no app</button>
+    <ol class="inst-steps" style="margin-top:12px">
+      <li>Ligue o NFC: <b>Configurações &gt; Conexões &gt; NFC</b> (o app avisa se estiver desligado).</li>
+      <li>Na tela que abrir, toque em <b>Ativar</b> e deixe a tela ligada.</li>
+      <li>Encoste a parte de trás do outro celular (desbloqueado) na parte de trás deste.</li>
+    </ol>
+    <p class="note" style="margin:6px 0 0">Precisa do app Tamanduaí 1.1 ou mais novo instalado neste celular.</p>`
+    :`<div class="alert" style="margin-top:14px"><strong>Só funciona no app Android</strong>Abra o app Tamanduaí (versão 1.1 ou mais nova) num celular Android com NFC e entre aqui de novo. iPhone e computador não conseguem imitar uma plaquinha NFC.</div>`}
+  </div>`;
+  const sel=$("nfcPonto"), lk=()=>{ $("nfcLink").textContent=APP_URL.replace(/\/?$/,"/")+"#"+sel.value.toLowerCase(); };
+  sel.onchange=lk; lk();
+  $("nfcClose").onclick=fechar; el.onclick=e=>{ if(e.target===el) fechar(); };
+  const go=$("nfcGo");
+  if(go) go.onclick=()=>{ const q=QR.find(x=>x.code===sel.value); if(!q) return;
+    const nome=(q.label+" · "+(VENUE.curto||VENUE.nome)).slice(0,80);
+    location.href=`intent://plaquinha?codigo=${encodeURIComponent(q.code)}&nome=${encodeURIComponent(nome)}#Intent;scheme=tamanduai;package=${NFC_PKG};end`; };
+}
+(()=>{ // segurar 2 s no ícone do Bandi da tela inicial (ou na casinha da barra do mapa)
+  const ALVO="#searchForm .sbar-logo, .hub-head .brand-mark, .hub-head .hub-foto";
+  let t=null, segurou=false, alvo=null;
+  const parar=()=>{ clearTimeout(t); t=null; };
+  document.addEventListener("pointerdown",e=>{ const el=e.target.closest&&e.target.closest(ALVO); if(!el) return; parar(); segurou=false; alvo=el;
+    t=setTimeout(()=>{ t=null; segurou=true; try{ navigator.vibrate&&navigator.vibrate(30); }catch(x){} openPlaquinha(); },2000); },true);
+  ["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,parar,true));
+  document.addEventListener("pointermove",e=>{ if(t&&alvo&&!alvo.contains(document.elementFromPoint(e.clientX,e.clientY))) parar(); },true);
+  // depois de segurar, o "clique" de soltar não faz a ação normal do botão
+  document.addEventListener("click",e=>{ if(segurou&&alvo&&alvo.contains(e.target)){ segurou=false; e.stopImmediatePropagation(); e.preventDefault(); } },true);
+  document.addEventListener("contextmenu",e=>{ if(e.target.closest&&e.target.closest(ALVO)) e.preventDefault(); },true);
+  const st=document.createElement("style"); st.textContent=ALVO+"{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}"; document.head.appendChild(st);
+})();
+
 // ---- Abas e QR pelo endereço ----
 const TABS=["mapa","qr","gps"];
 function route(){
@@ -3623,6 +3686,7 @@ function route(){
   if(NAV.on) stopNav();
   if(!$("preview").hidden) closePreview();
   if(h==="vagas"){ show("mapa"); openPark(); return; }
+  if(h==="plaquinha"){ show("mapa"); openPlaquinha(); return; }
   show(TABS.includes(h)?h:"mapa");
 }
 function show(tab){
