@@ -1,8 +1,15 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "com.onrender.mapa_shopping.twa",
-        "sha256_cert_fingerprints": ["E8:14:13:A2:E8:2D:B5:E9:11:FE:15:55:AD:8E:0D:F1:43:F1:9E:01:66:2B:B4:AC:49:3D:CF:B1:46:CE:4F:AC"]
-      }
-    }]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.onrender.mapa_shopping.twa",
+      "sha256_cert_fingerprints": [
+        "E8:14:13:A2:E8:2D:B5:E9:11:FE:15:55:AD:8E:0D:F1:43:F1:9E:01:66:2B:B4:AC:49:3D:CF:B1:46:CE:4F:AC",
+        "1D:2A:F0:C2:5D:52:14:29:A3:29:C0:44:82:30:D3:A2:48:C6:20:22:0A:C7:74:AE:41:46:1D:76:D8:12:BB:07"
+      ]
+    }
+  }
+]
