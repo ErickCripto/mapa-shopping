@@ -1099,7 +1099,10 @@ const WALK = 1.2; // m/s
 const LOCAIS_EDITOR = (()=>{ const out=[];
   try{ for(const v of (window.TAMANDUAI_LOCAIS||[])) out.push(v); }catch(e){}
   try{ for(const v of JSON.parse(localStorage.getItem("tamanduai-locais-editor")||"[]")){ const i=out.findIndex(o=>o.id===v.id); if(i>=0) out[i]=v; else out.push(v); } }catch(e){}
-  return out.filter(v=>v&&v.id&&v.data&&Array.isArray(v.levels)&&v.levels.length); })();
+  // Segurança: um arquivo de local pode vir de fora (projeto aberto no editor ou locais-extra.js).
+  // Tira < > " ` de todos os textos para que nenhum nome vire código HTML dentro do app (XSS).
+  const limpa=x=>typeof x==="string"?x.replace(/[<>"`]/g,""):Array.isArray(x)?x.map(limpa):(x&&typeof x==="object")?Object.fromEntries(Object.entries(x).map(([k,v])=>[limpa(k),limpa(v)])):x;
+  return out.filter(v=>v&&v.id&&v.data&&Array.isArray(v.levels)&&v.levels.length).map(limpa); })();
 // ===== Planta do Jockey Plaza Shopping (Mapa Virtual do shopping + guia de lojas do site oficial) =====
 /* ==LOJAS-VISUAL== */
 /* ===== Lojas: logos oficiais + crachás (estilo Apple). Carregado ANTES do script principal. ===== */
@@ -1361,7 +1364,7 @@ function dijkstra(src,dst,accessible,extra,pen){
 const S = {spot:null, routes:[], routeIdx:0, viewFloor:1, place:null, showResults:false, origin:null, originError:null, dest:null, cat:null, q:"", accessible:false, trace:[], traceBad:[], route:null, example:false};
 const $ = id => document.getElementById(id);
 const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
-const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const catColor = c => `var(${CATS[c].v})`;
 
 // ---- Trilha BPMN ----
