@@ -1,0 +1,6 @@
+Bibliotecas usadas pelo Editor de Plantas para abrir plantas em PDF e HTML.
+Ficam aqui (e não num CDN) para o editor funcionar sem depender de outro site.
+Só são baixadas quando a pessoa abre um arquivo desse tipo.
+
+- pdf.min.js / pdf.worker.min.js: PDF.js 4.10.38 (Mozilla, Apache-2.0) — pdfjs-dist/build/*.min.mjs, renomeados para .js
+- html2canvas.min.js: html2canvas 1.4.1 (Niklas von Hertzen, MIT)
