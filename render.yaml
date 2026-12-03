@@ -17,3 +17,17 @@ services:
       - path: /.well-known/assetlinks.json
         name: Content-Type
         value: application/json
+      # Segurança: impede que outro site coloque o app dentro de um quadro (clickjacking),
+      # que o navegador "adivinhe" o tipo de arquivo, e limita o que vai no Referer.
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Content-Security-Policy
+        value: "frame-ancestors 'none'"
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
