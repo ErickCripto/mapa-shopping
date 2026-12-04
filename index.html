@@ -951,7 +951,7 @@ svg.map .route-dash.rt-late{animation:rtFade .4s ease .55s both}
         <label><input type="checkbox" id="acc"> Rota acessível (sem escadas)</label>
         <a href="#qr">Pontos QR</a>
         <a href="#gps">Calibração do GPS</a>
-        <a href="editor/">Modo desenvolvedor: montar mapa pela planta baixa</a>
+        <a href="editor/">Montar um mapa pela planta baixa (PDF, imagem, JSON, DXF…)</a>
         <p class="menu-note">Projeto acadêmico, sem vínculo com o Jockey Plaza Shopping. Planta e lojas a partir do Mapa Virtual e do guia de lojas do shopping. Setores, tipos e ocupação das vagas são simulados. <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a></p>
       </div>
       <div class="cats" id="cats" role="group" aria-label="Categorias"></div>
@@ -3318,6 +3318,7 @@ const HUB_TILES=[
   {id:"trip", ic:"route", t:"Várias paradas", s:"Roteiro com vários lugares", go:()=>{ goMap(); openTrip(); }},
   {id:"lost", ic:"shield", t:"Estou perdido", s:"Ponto seguro e ajuda", go:()=>{ goMap(); openLost(); }},
   {id:"local", ic:"house", t:"Trocar local", s:"Shoppings, aeroportos, faculdade", go:()=>{ goMap(); openVenues(); }},
+  {id:"editor", ic:"flag", t:"Montar um mapa", s:"Pela planta: PDF, imagem, JSON…", go:()=>{ location.href="editor/"; }},
   {id:"tour", ic:"help", t:"Como usar", s:"Tour com o Bandi", go:()=>{ goMap(); setTimeout(()=>{ openTour(0); openTour.pend=openHub; },150); }}
 ];
 const LUPA='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
